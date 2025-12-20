@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartExpense - Subscription & Expense Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h1>💰 SmartExpense</h1>
+                <p>Track Subscriptions & Save Money</p>
+            </div>
+            <div class="navbar-menu" id="navbarMenu">
+                <button class="nav-button active" data-page="dashboard">Dashboard</button>
+                <button class="nav-button" data-page="expenses">Expenses</button>
+                <button class="nav-button" data-page="insights">Insights</button>
+                <button class="nav-button" data-page="auth">Account</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Authentication Section -->
+            <section id="auth-section" class="page auth-page">
+                <div class="auth-container">
+                    <div class="auth-card">
+                        <h2>Welcome to SmartExpense</h2>
+                        <p>Track all your subscriptions and find savings opportunities</p>
+
+                        <div class="auth-tabs">
+                            <button class="tab-button active" data-tab="login">Login</button>
+                            <button class="tab-button" data-tab="register">Register</button>
+                        </div>
+
+                        <!-- Login Form -->
+                        <form id="login-form" class="auth-form active-tab">
+                            <div class="form-group">
+                                <label for="login-email">Email</label>
+                                <input type="email" id="login-email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="login-password">Password</label>
+                                <input type="password" id="login-password" required>
+                            </div>
+                            <button type="submit" class="btn-primary">Login</button>
+                            <p id="login-message" class="message"></p>
+                        </form>
+
+                        <!-- Register Form -->
+                        <form id="register-form" class="auth-form">
+                            <div class="form-group">
+                                <label for="register-email">Email</label>
+                                <input type="email" id="register-email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="register-password">Password (min 6 chars)</label>
+                                <input type="password" id="register-password" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="register-confirm">Confirm Password</label>
+                                <input type="password" id="register-confirm" required>
+                            </div>
+                            <button type="submit" class="btn-primary">Register</button>
+                            <p id="register-message" class="message"></p>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="page dashboard-page" style="display: none;">
+                <div class="dashboard-header">
+                    <h2>Dashboard</h2>
+                    <button class="btn-secondary" id="logout-btn">Logout</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Monthly Cost</div>
+                        <div class="stat-value" id="monthly-total">$0.00</div>
+                        <div class="stat-trend">📊 Your recurring expenses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Yearly Cost</div>
+                        <div class="stat-value" id="yearly-total">$0.00</div>
+                        <div class="stat-trend">📈 Projected annual</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Active Subscriptions</div>
+                        <div class="stat-value" id="active-count">0</div>
+                        <div class="stat-trend">📌 Services tracked</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Categories</div>
+                        <div class="stat-value" id="category-count">0</div>
+                        <div class="stat-trend">🏷️ Types of expenses</div>
+                    </div>
+                </div>
+
+                <!-- Category Breakdown -->
+                <div class="chart-container">
+                    <h3>Expenses by Category</h3>
+                    <div id="category-chart" class="category-list"></div>
+                </div>
+
+                <!-- Duplicate Detection -->
+                <div class="insights-container">
+                    <h3>⚠️ Potential Savings</h3>
+                    <div id="duplicates-alert" class="alert"></div>
+                </div>
+            </section>
+
+            <!-- Expenses Section -->
+            <section id="expenses-section" class="page expenses-page" style="display: none;">
+                <div class="expenses-header">
+                    <h2>My Subscriptions</h2>
+                    <button class="btn-primary" id="add-expense-btn">+ Add Subscription</button>
+                </div>
+
+                <!-- Add/Edit Form -->
+                <div id="expense-form-container" class="form-container" style="display: none;">
+                    <form id="expense-form" class="expense-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="expense-name">Name</label>
+                                <input type="text" id="expense-name" placeholder="e.g., Netflix" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="expense-amount">Amount</label>
+                                <input type="number" id="expense-amount" step="0.01" placeholder="0.00" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="expense-category">Category</label>
+                                <select id="expense-category" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="expense-frequency">Frequency</label>
+                                <select id="expense-frequency" required>
+                                    <option value="monthly">Monthly</option>
+                                    <option value="weekly">Weekly</option>
+                                    <option value="yearly">Yearly</option>
+                                    <option value="daily">Daily</option>
+                                    <option value="once">One-time</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="expense-start">Start Date</label>
+                            <input type="date" id="expense-start" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="expense-description">Description (optional)</label>
+                            <textarea id="expense-description" placeholder="Any notes..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">Save</button>
+                            <button type="button" class="btn-secondary" id="cancel-form-btn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Expenses List -->
+                <div id="expenses-list" class="expenses-list"></div>
+            </section>
+
+            <!-- Insights Section -->
+            <section id="insights-section" class="page insights-page" style="display: none;">
+                <div class="insights-header">
+                    <h2>Insights & Analysis</h2>
+                </div>
+
+                <div class="insights-grid">
+                    <!-- Spending Trends -->
+                    <div class="insight-card">
+                        <h3>📊 Spending Trends</h3>
+                        <div id="trends-content" class="insight-content"></div>
+                    </div>
+
+                    <!-- Savings Tips -->
+                    <div class="insight-card">
+                        <h3>💡 Money Saving Tips</h3>
+                        <ul class="tips-list">
+                            <li>Review subscriptions quarterly</li>
+                            <li>Cancel services you don't use</li>
+                            <li>Look for annual discounts</li>
+                            <li>Share family plans</li>
+                            <li>Set spending alerts</li>
+                        </ul>
+                    </div>
+
+                    <!-- Duplicate Detection -->
+                    <div class="insight-card">
+                        <h3>🎯 Duplicate Services</h3>
+                        <div id="duplicates-content" class="insight-content"></div>
+                    </div>
+
+                    <!-- Export Options -->
+                    <div class="insight-card">
+                        <h3>📥 Export Data</h3>
+                        <div class="export-options">
+                            <button class="btn-secondary" id="export-csv-btn">Download CSV</button>
+                            <button class="btn-secondary" id="export-json-btn">Download JSON</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
