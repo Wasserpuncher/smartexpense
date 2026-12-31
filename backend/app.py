@@ -4,6 +4,7 @@ A subscription and expense tracker with AI insights
 """
 import os
 import sqlite3
+import math
 import json
 from datetime import datetime, timedelta
 from flask import Flask, request, jsonify
@@ -213,6 +214,22 @@ def get_expenses():
         logger.error(f"Get expenses error: {str(e)}")
         return jsonify({'error': 'Internal server error'}), 500
 
+def expense_validation_error(data):
+    if not isinstance(data, dict):
+        return 'Expected a JSON object'
+    if 'amount' in data:
+        amount = data['amount']
+        if type(amount) not in (int, float):
+            return 'Amount must be greater than 0'
+        try:
+            if not math.isfinite(amount) or round(float(amount), 2) <= 0:
+                return 'Amount must be greater than 0'
+        except OverflowError:
+            return 'Amount must be greater than 0'
+    if 'frequency' in data and data['frequency'] not in ['daily', 'weekly', 'monthly', 'yearly', 'once']:
+        return 'Invalid frequency'
+    return None
+
 @app.route('/api/expenses', methods=['POST'])
 def create_expense():
     """Create a new expense"""
@@ -220,15 +237,12 @@ def create_expense():
         data = request.get_json()
 
         required_fields = ['user_id', 'name', 'amount', 'category', 'frequency', 'start_date']
-        if not all(field in data for field in required_fields):
+        if not isinstance(data, dict) or not all(field in data for field in required_fields):
             return jsonify({'error': 'Missing required fields'}), 400
 
-        # Validate data
-        if data['amount'] <= 0:
-            return jsonify({'error': 'Amount must be greater than 0'}), 400
-
-        if data['frequency'] not in ['daily', 'weekly', 'monthly', 'yearly', 'once']:
-            return jsonify({'error': 'Invalid frequency'}), 400
+        error = expense_validation_error(data)
+        if error:
+            return jsonify({'error': error}), 400
 
         try:
             datetime.strptime(data['start_date'], '%Y-%m-%d')
@@ -280,6 +294,11 @@ def update_expense(expense_id):
             conn.close()
             return jsonify({'error': 'Expense not found'}), 404
 
+        error = expense_validation_error(data)
+        if error:
+            conn.close()
+            return jsonify({'error': error}), 400
+
         # Build dynamic update query
         updates = []
         values = []
@@ -288,7 +307,7 @@ def update_expense(expense_id):
         for field in allowed_fields:
             if field in data:
                 updates.append(f"{field} = ?")
-                values.append(data[field])
+                values.append(round(float(data[field]), 2) if field == 'amount' else data[field])
 
         if not updates:
             conn.close()
